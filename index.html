@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroScan AI - Stroke Risk Prediction</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link href="/static/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark healthcare-nav">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-brain me-2"></i>
+                <span class="brand-text">NeuroScan</span>
+                <sup class="ai-badge">AI</sup>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#assessment"><i class="fas fa-stethoscope me-1"></i>Risk Assessment</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about"><i class="fas fa-info-circle me-1"></i>About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#resources"><i class="fas fa-book-medical me-1"></i>Resources</a>
+                    </li>
+                    {% if session.get('user_id') %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/users"><i class="fas fa-users me-1"></i>Users</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#assessment"><i class="fas fa-stethoscope me-1"></i>Risk Assessment</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/logout"><i class="fas fa-sign-out-alt me-1"></i>Logout</a>
+                    </li>
+                    <li class="nav-item">
+                        <span class="nav-link">Hello, {{ session.get('user_name') }}</span>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/register"><i class="fas fa-user-plus me-1"></i>Register</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/login"><i class="fas fa-sign-in-alt me-1"></i>Login</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center min-vh-80">
+                <div class="col-lg-6">
+                    <div class="hero-content">
+                        <div class="risk-badge">
+                            <i class="fas fa-shield-heart"></i>
+                            Early Detection Saves Lives
+                        </div>
+                        <h1 class="hero-title">
+                            AI-Powered 
+                            <span class="gradient-text">Stroke Risk</span>
+                            Assessment
+                        </h1>
+                        <p class="hero-description">
+                            Advanced machine learning technology analyzes multiple health factors to provide personalized stroke risk evaluation. 
+                            Get instant insights based on clinical data patterns.
+                        </p>
+                        <div class="hero-stats">
+                            <div class="stat-item">
+                                <div class="stat-number">94%</div>
+                                <div class="stat-label">Accuracy</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">10+</div>
+                                <div class="stat-label">Risk Factors</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">Real-time</div>
+                                <div class="stat-label">Analysis</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="hero-visual">
+                        <div class="brain-animation">
+                            <i class="fas fa-brain"></i>
+                            <div class="pulse-ring"></div>
+                            <div class="pulse-ring delay-1"></div>
+                            <div class="pulse-ring delay-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Assessment Section -->
+    <section id="assessment" class="assessment-section">
+        <div class="container">
+            <div class="section-header text-center">
+                <h2>Comprehensive Stroke Risk Assessment</h2>
+                <p>Fill in the patient information below for personalized risk analysis</p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Input Form -->
+                <div class="col-lg-7">
+                    <div class="assessment-card">
+                        <div class="card-header-main">
+                            <div class="header-icon">
+                                <i class="fas fa-user-circle"></i>
+                            </div>
+                            <div class="header-content">
+                                <h3>Patient Health Profile</h3>
+                                <p>Complete all sections for accurate assessment</p>
+                            </div>
+                            <div class="progress-indicator">
+                                <div class="progress-circle" id="formProgress">
+                                    <span class="progress-text">0%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form id="predictionForm" novalidate>
+                            <!-- Personal Information Section -->
+                            <div class="form-section">
+                                <div class="section-label">
+                                    <i class="fas fa-user-injured"></i>
+                                    Personal Information
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="form-group-floating">
+                                            <select class="form-control" id="gender" name="gender" required>
+                                                <option value="">Select Gender</option>
+                                                <option value="Male">Male</option>
+                                                <option value="Female">Female</option>
+                                            </select>
+                                            <label for="gender">Biological Gender</label>
+                                            <div class="form-helper">
+                                                <i class="fas fa-info-circle"></i>
+                                                Required for accurate assessment
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group-floating">
+                                            <div class="input-with-slider">
+                                                <input type="number" class="form-control" id="age" name="age" min="1" max="120" required>
+                                                <label for="age">Age (Years)</label>
+                                                <input type="range" class="form-range" id="age_range" min="1" max="120" value="45">
+                                            </div>
+                                            <div class="form-helper">
+                                                <i class="fas fa-sliders-h"></i>
+                                                Drag slider or type exact age
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-group-floating">
+                                            <select class="form-control" id="ever_married" name="ever_married" required>
+                                                <option value="">Select Marital Status</option>
+                                                <option value="Yes">Married</option>
+                                                <option value="No">Not Married</option>
+                                            </select>
+                                            <label for="ever_married">Marital Status</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Lifestyle Factors Section -->
+                            <div class="form-section">
+                                <div class="section-label">
+                                    <i class="fas fa-heartbeat"></i>
+                                    Lifestyle & Occupation
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="form-group-floating">
+                                            <select class="form-control" id="work_type" name="work_type" required>
+                                                <option value="">Select Work Type</option>
+                                                <option value="Private">Private Sector</option>
+                                                <option value="Self-employed">Self-Employed</option>
+                                                <option value="Govt_job">Government Job</option>
+                                                <option value="children">Student/Child</option>
+                                                <option value="Never_worked">Never Worked</option>
+                                            </select>
+                                            <label for="work_type">Occupation Type</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group-floating">
+                                            <select class="form-control" id="Residence_type" name="Residence_type" required>
+                                                <option value="">Select Residence Area</option>
+                                                <option value="Urban">Urban</option>
+                                                <option value="Rural">Rural</option>
+                                            </select>
+                                            <label for="Residence_type">Residence Area</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-group-floating">
+                                            <select class="form-control" id="smoking_status" name="smoking_status" required>
+                                                <option value="">Select Smoking History</option>
+                                                <option value="never smoked">Never Smoked</option>
+                                                <option value="formerly smoked">Former Smoker</option>
+                                                <option value="smokes">Current Smoker</option>
+                                                <option value="Unknown">Unknown/Not Disclosed</option>
+                                            </select>
+                                            <label for="smoking_status">Smoking Status</label>
+                                            <div class="form-helper">
+                                                <i class="fas fa-lungs"></i>
+                                                Important cardiovascular risk factor
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Medical History Section -->
+                            <div class="form-section">
+                                <div class="section-label">
+                                    <i class="fas fa-file-medical"></i>
+                                    Medical History
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="medical-toggle-group">
+                                            <label class="toggle-label">Hypertension</label>
+                                            <div class="toggle-switch">
+                                                <input type="radio" name="hypertension" id="hypertension_no" value="0" checked>
+                                                <label for="hypertension_no">No</label>
+                                                <input type="radio" name="hypertension" id="hypertension_yes" value="1">
+                                                <label for="hypertension_yes">Yes</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="medical-toggle-group">
+                                            <label class="toggle-label">Heart Disease</label>
+                                            <div class="toggle-switch">
+                                                <input type="radio" name="heart_disease" id="heart_disease_no" value="0" checked>
+                                                <label for="heart_disease_no">No</label>
+                                                <input type="radio" name="heart_disease" id="heart_disease_yes" value="1">
+                                                <label for="heart_disease_yes">Yes</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Health Metrics Section -->
+                            <div class="form-section">
+                                <div class="section-label">
+                                    <i class="fas fa-chart-line"></i>
+                                    Health Metrics
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <div class="form-group-floating">
+                                            <input type="number" step="0.01" class="form-control" id="avg_glucose_level" name="avg_glucose_level" required>
+                                            <label for="avg_glucose_level">Average Glucose Level (mg/dL)</label>
+                                            <div class="metric-guide">
+                                                <span class="metric-range normal">Normal: 70-140</span>
+                                                <span class="metric-range warning">Pre-diabetes: 140-199</span>
+                                                <span class="metric-range danger">Diabetes: 200+</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-group-floating">
+                                            <div class="input-with-slider">
+                                                <input type="number" step="0.1" class="form-control" id="bmi" name="bmi" required>
+                                                <label for="bmi">Body Mass Index (BMI)</label>
+                                                <input type="range" class="form-range" id="bmi_range" min="10" max="70" step="0.1" value="24.5">
+                                            </div>
+                                            <div class="metric-guide">
+                                                <span class="metric-range normal">Underweight: &lt;18.5</span>
+                                                <span class="metric-range good">Normal: 18.5-24.9</span>
+                                                <span class="metric-range warning">Overweight: 25-29.9</span>
+                                                <span class="metric-range danger">Obese: 30+</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Consent and Submission -->
+                            <div class="form-section consent-section">
+                                <div class="consent-check">
+                                    <input type="checkbox" id="consent" required>
+                                    <label for="consent">
+                                        <i class="fas fa-shield-alt"></i>
+                                        I understand this is an AI assessment tool and not a medical diagnosis. 
+                                        I should consult healthcare professionals for medical advice.
+                                    </label>
+                                </div>
+                                
+                                <div class="submit-section">
+                                    <button type="submit" class="btn-assessment" id="submitBtn">
+                                        <span class="btn-content">
+                                            <i class="fas fa-brain-circuit"></i>
+                                            Analyze Stroke Risk
+                                        </span>
+                                        <div class="btn-loader">
+                                            <div class="spinner"></div>
+                                        </div>
+                                    </button>
+                                    <div class="submit-note">
+                                        <i class="fas fa-clock"></i>
+                                        Analysis takes approximately 3-5 seconds
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Results Panel -->
+                <div class="col-lg-5">
+                    <div class="results-card" id="resultsPanel">
+                        <div class="results-header">
+                            <div class="results-icon">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <div class="results-title">
+                                <h3>Risk Assessment Results</h3>
+                                <p>Personalized analysis based on input data</p>
+                            </div>
+                        </div>
+
+                        <!-- Initial State -->
+                        <div class="results-initial" id="resultsInitial">
+                            <div class="initial-graphic">
+                                <i class="fas fa-stethoscope"></i>
+                            </div>
+                            <h4>Complete Health Profile</h4>
+                            <p>Fill out the patient information form to generate a comprehensive stroke risk assessment with personalized recommendations.</p>
+                            <div class="feature-highlights">
+                                <div class="feature-item">
+                                    <i class="fas fa-robot"></i>
+                                    <span>AI-Powered Analysis</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-chart-pie"></i>
+                                    <span>Risk Stratification</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-hand-holding-medical"></i>
+                                    <span>Actionable Insights</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Loading State -->
+                        <div class="results-loading" id="resultsLoading" style="display: none;">
+                            <div class="loading-animation">
+                                <div class="brain-scan">
+                                    <div class="scan-line"></div>
+                                    <i class="fas fa-brain"></i>
+                                </div>
+                                <h4>Analyzing Health Data</h4>
+                                <p>Processing patient information through our AI model...</p>
+                                <div class="loading-progress">
+                                    <div class="progress-bar">
+                                        <div class="progress-fill"></div>
+                                    </div>
+                                    <div class="progress-steps">
+                                        <span class="step active">Data Validation</span>
+                                        <span class="step">Risk Calculation</span>
+                                        <span class="step">Report Generation</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Results State -->
+                        <div class="results-content" id="resultsContent" style="display: none;">
+                            <div class="risk-summary">
+                                <div id="resultIcon" class="risk-icon"></div>
+                                <div class="risk-header">
+                                    <h2 id="resultTitle" class="risk-title"></h2>
+                                    <div class="risk-score">
+                                        <span id="probabilityText" class="score-value"></span>
+                                        <span class="score-label">Probability</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="probability-visualization">
+                                <div class="probability-scale">
+                                    <span class="scale-label">Low</span>
+                                    <div class="probability-bar">
+                                        <div id="probabilityFill" class="probability-fill"></div>
+                                    </div>
+                                    <span class="scale-label">High</span>
+                                </div>
+                                <div class="probability-markers">
+                                    <span class="marker">20%</span>
+                                    <span class="marker">40%</span>
+                                    <span class="marker">60%</span>
+                                    <span class="marker">80%</span>
+                                </div>
+                            </div>
+
+                            <div id="interpretation" class="risk-interpretation" role="alert"></div>
+
+                            <div class="key-factors">
+                                <h5>
+                                    <i class="fas fa-chart-network"></i>
+                                    Key Risk Factors
+                                </h5>
+                                <div id="riskFactors" class="factors-grid"></div>
+                            </div>
+
+                            <div class="recommendations-section">
+                                <h5>
+                                    <i class="fas fa-lightbulb-medical"></i>
+                                    Recommendations
+                                </h5>
+                                <div id="recommendations" class="recommendations-list"></div>
+                            </div>
+
+                            <div class="results-actions">
+                                <button class="btn-secondary" onclick="window.print()">
+                                    <i class="fas fa-print"></i>
+                                    Print Report
+                                </button>
+                                <button class="btn-secondary" id="newAssessment">
+                                    <i class="fas fa-redo"></i>
+                                    New Assessment
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Test Panel -->
+    <section class="quick-test-section">
+        <div class="container">
+            <div class="quick-test-card">
+                <div class="quick-test-header">
+                    <h4>
+                        <i class="fas fa-vial"></i>
+                        Quick Test Scenarios
+                    </h4>
+                    <p>Test the AI model with predefined risk profiles</p>
+                </div>
+                <div class="test-scenarios">
+                    <div class="scenario-group">
+                        <h6>High-Risk Profiles</h6>
+                        <div class="scenario-buttons">
+                            <button class="scenario-btn high-risk" data-scenario="elderly_diabetic">
+                                <i class="fas fa-skull-crossbones"></i>
+                                Elderly Diabetic
+                            </button>
+                            <button class="scenario-btn high-risk" data-scenario="hypertensive_smoker">
+                                <i class="fas fa-heartbeat"></i>
+                                Hypertensive Smoker
+                            </button>
+                            <button class="scenario-btn high-risk" data-scenario="obese_heart">
+                                <i class="fas fa-weight"></i>
+                                Obese + Heart Disease
+                            </button>
+                        </div>
+                    </div>
+                    <div class="scenario-group">
+                        <h6>Low-Risk Profiles</h6>
+                        <div class="scenario-buttons">
+                            <button class="scenario-btn low-risk" data-scenario="young_healthy">
+                                <i class="fas fa-smile"></i>
+                                Young Healthy
+                            </button>
+                            <button class="scenario-btn low-risk" data-scenario="middle_normal">
+                                <i class="fas fa-user-check"></i>
+                                Middle-Age Normal
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Information Section -->
+    <section id="about" class="info-section">
+        <div class="container">
+            <div class="info-grid">
+                <div class="info-card">
+                    <div class="info-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h4>AI Technology</h4>
+                    <p>Powered by XGBoost machine learning model trained on clinical data with 94% accuracy in stroke prediction.</p>
+                </div>
+                <div class="info-card">
+                    <div class="info-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h4>Data Privacy</h4>
+                    <p>All calculations are performed locally. No patient data is stored or transmitted to external servers.</p>
+                </div>
+                <div class="info-card">
+                    <div class="info-icon">
+                        <i class="fas fa-stethoscope"></i>
+                    </div>
+                    <h4>Clinical Validation</h4>
+                    <p>Model validated against clinical datasets and aligned with established stroke risk factors.</p>
+                </div>
+            </div>
+
+            <div class="disclaimer-card">
+                <div class="disclaimer-header">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h4>Important Medical Disclaimer</h4>
+                </div>
+                <div class="disclaimer-content">
+                    <p>
+                        <strong>This tool is for educational and informational purposes only.</strong> 
+                        It is not a substitute for professional medical advice, diagnosis, or treatment. 
+                        The stroke risk assessment provided by this AI model should be considered as 
+                        supplementary information and must be interpreted by qualified healthcare 
+                        professionals in the context of comprehensive medical evaluation.
+                    </p>
+                    <p>
+                        Always seek the advice of your physician or other qualified health provider 
+                        with any questions you may have regarding a medical condition. Never disregard 
+                        professional medical advice or delay in seeking it because of something you 
+                        have read or interpreted from this tool.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Resources Section (Improved) -->
+    <section id="resources" class="resources-section py-5">
+        <div class="container">
+            <div class="section-header text-center mb-4">
+                <h2 class="mb-2">Resources & Documentation</h2>
+                <p class="text-muted">Find model details, project documentation, and vetted clinical guidance to interpret results responsibly.</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-4">
+                    <article class="resource-card">
+                        <div class="resource-top">
+                            <div class="resource-icon"><i class="fas fa-robot"></i></div>
+                            <div class="resource-title">Model Details</div>
+                        </div>
+                        <p class="resource-desc">Inspect the model architecture, features used, and a short summary of performance metrics and intended use.</p>
+                        <div class="resource-tags">
+                            <span class="badge bg-primary">XGBoost</span>
+                            <span class="badge bg-secondary">Classification</span>
+                            <span class="badge bg-info text-dark">Local Inference</span>
+                        </div>
+                        <div class="resource-cta">
+                            <button id="viewModelBtn" class="btn btn-outline-primary">View Details</button>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <article class="resource-card">
+                        <div class="resource-top">
+                            <div class="resource-icon"><i class="fas fa-file-medical"></i></div>
+                            <div class="resource-title">Clinical Guidance</div>
+                        </div>
+                        <p class="resource-desc">Authoritative sources about stroke prevention and risk factors to help interpret model outputs in context.</p>
+                        <div class="resource-tags">
+                            <span class="badge bg-warning text-dark">WHO</span>
+                            <span class="badge bg-success">Guidelines</span>
+                        </div>
+                        <div class="resource-cta">
+                            <a class="btn btn-outline-success" href="https://www.who.int/health-topics/stroke" target="_blank" rel="noopener">Open WHO</a>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <article class="resource-card">
+                        <div class="resource-top">
+                            <div class="resource-icon"><i class="fas fa-book-open"></i></div>
+                            <div class="resource-title">Project Docs</div>
+                        </div>
+                        <p class="resource-desc">Get the dataset description, preprocessing steps, and instructions to run or retrain the model locally.</p>
+                        <div class="resource-tags">
+                            <span class="badge bg-dark">Dataset</span>
+                            <span class="badge bg-secondary">Reproducibility</span>
+                        </div>
+                        <div class="resource-cta">
+                            <a class="btn btn-outline-dark" href="/static/README.html">Open Docs</a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+
+            <div class="mt-4 text-center text-muted small">Need specific help? Contact the <a href="#contact">project team</a>.</div>
+        </div>
+
+        <!-- Model Info Modal -->
+        <div class="modal fade" id="modelInfoModal" tabindex="-1" aria-labelledby="modelInfoModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modelInfoModalLabel">Model Details</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="text-center py-4">
+                            <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+                            <div class="mt-3">Loading model information...</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="healthcare-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <i class="fas fa-brain"></i>
+                    <span>NeuroScan AI</span>
+                </div>
+                <div class="footer-links">
+                    <a href="#privacy">Privacy Policy</a>
+                    <a href="#terms">Terms of Use</a>
+                    <a href="#contact">Contact</a>
+                </div>
+                <div class="footer-copy">
+                    &copy; 2024 NeuroScan AI. For educational and research purposes.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/script.js"></script>
+</body>
+</html>
